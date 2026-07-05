@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Intelligent Code Reviewer & Explainer powered by GPT-4o. Paste your code and get instant bug reports, explanations, and optimized code."/>
+  <title>Intelligent Code Reviewer & Explainer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Highlight.js for code syntax highlighting inside the AI response -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Our custom styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <!-- ===================== PAGE WRAPPER ===================== -->
+  <div class="page-wrapper">
+
+    <!-- ====== HERO HEADER ====== -->
+    <header class="hero">
+      <div class="hero-badge">✦ Powered by GPT-4o</div>
+      <h1 class="hero-title">
+        Intelligent Code
+        <span class="gradient-text">Reviewer & Explainer</span>
+      </h1>
+      <p class="hero-subtitle">
+        Paste your code, choose a language, and get instant bug reports,
+        plain-English explanations, and optimized code — all in seconds.
+      </p>
+    </header>
+
+    <!-- ====== MAIN CARD ====== -->
+    <main class="card">
+
+      <!-- ---- FORM ---- -->
+      <form method="POST" action="/" id="review-form">
+
+        <!-- Language Selector Row -->
+        <div class="form-row">
+          <label for="language" class="form-label">Language</label>
+          <div class="select-wrapper">
+            <select name="language" id="language" class="select-field">
+              <option value="Python"      {% if selected_language == "Python"     %}selected{% endif %}>🐍 Python</option>
+              <option value="JavaScript"  {% if selected_language == "JavaScript" %}selected{% endif %}>⚡ JavaScript</option>
+              <option value="Java"        {% if selected_language == "Java"       %}selected{% endif %}>☕ Java</option>
+            </select>
+            <!-- Custom arrow icon -->
+            <span class="select-arrow">&#8964;</span>
+          </div>
+        </div>
+
+        <!-- Code Textarea -->
+        <div class="form-group">
+          <label for="code" class="form-label">Paste Your Code</label>
+          <textarea
+            id="code"
+            name="code"
+            class="code-textarea"
+            placeholder="# Paste your code here...&#10;&#10;def example():&#10;    print('Hello, World!')"
+            rows="16"
+            spellcheck="false"
+          >{{ submitted_code }}</textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="review-btn" class="btn-primary">
+          <span class="btn-icon">🔍</span>
+          Review Code
+        </button>
+
+      </form>
+
+      <!-- ---- ERROR MESSAGE (shown only if something went wrong) ---- -->
+      {% if error_message %}
+      <div class="alert alert-error" role="alert">
+        <span class="alert-icon">⚠️</span>
+        <span>{{ error_message }}</span>
+      </div>
+      {% endif %}
+
+      <!-- ---- RESULTS SECTION (shown only after a successful review) ---- -->
+      {% if result_html %}
+      <section class="result-section" id="results">
+
+        <div class="result-header">
+          <span class="result-badge">✅ Review Complete</span>
+          <h2 class="result-title">Analysis Results</h2>
+        </div>
+
+        <!-- The AI response rendered as HTML (markdown converted by Flask) -->
+        <div class="result-body markdown-content">
+          {{ result_html | safe }}
+        </div>
+
+      </section>
+      {% endif %}
+
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="footer">
+      <p>Built with Flask &amp; OpenAI GPT-4o &nbsp;·&nbsp; Internship Project</p>
+    </footer>
+
+  </div><!-- /page-wrapper -->
+
+  <!-- Apply syntax highlighting to all <code> blocks rendered in the result -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Highlight every code block that Highlight.js can find
+      document.querySelectorAll("pre code").forEach(function (block) {
+        hljs.highlightElement(block);
+      });
+
+      // Scroll smoothly to results after form submission
+      var results = document.getElementById("results");
+      if (results) {
+        results.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // Add loading state to the submit button when form is submitted
+      var form = document.getElementById("review-form");
+      var btn  = document.getElementById("review-btn");
+      if (form && btn) {
+        form.addEventListener("submit", function () {
+          btn.textContent = "⏳ Reviewing…";
+          btn.disabled = true;
+          btn.style.opacity = "0.75";
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
